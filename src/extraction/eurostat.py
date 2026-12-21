@@ -1,6 +1,8 @@
+import argparse
 import json
 import logging
 import time
+from datetime import date
 from pathlib import Path
 
 import requests
@@ -54,12 +56,35 @@ def save_raw_data(data: dict, output_path: Path) -> None:
     logger.info("Saved raw data to %s", output_path)
 
 
+def parse_month(value: str) -> date:
+    """Parse YYYY-MM as the first day of the month."""
+    month = date.fromisoformat(f"{value}-01")
+    if month.isoformat()[:7] != value:
+        raise ValueError("Expected YYYY-MM")
+    return month
+
+
 def main() -> None:
-    """Save January 2024 totals for Ukrainian citizens across all reporting areas."""
+    """Download monthly Eurostat data for Ukrainian citizens."""
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("--start-month", type=parse_month, required=True, metavar="YYYY-MM")
+    parser.add_argument("--end-month", type=parse_month, required=True, metavar="YYYY-MM")
+    args = parser.parse_args()
+    if args.start_month > args.end_month:
+        parser.error("--start-month must be on or before --end-month")
+
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    params = {"citizen": "UA", "time": "2024-01", "sex": "T", "age": "TOTAL"}
-    data = fetch_eurostat_data(params)
-    save_raw_data(data, Path("data/raw/eurostat/2024-01.json"))
+    current = args.start_month
+    while True:
+        month = current.isoformat()[:7]
+        data = fetch_eurostat_data({"citizen": "UA", "time": month})
+        save_raw_data(data, Path(f"data/raw/eurostat/{month}.json"))
+        if current == args.end_month:
+            break
+        if current.month == 12:
+            current = date(current.year + 1, 1, 1)
+        else:
+            current = current.replace(month=current.month + 1)
 
 
 if __name__ == "__main__":
