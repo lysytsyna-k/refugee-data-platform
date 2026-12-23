@@ -1,10 +1,11 @@
 import json
 from datetime import date
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
-from src.extraction.eurostat import parse_month, save_raw_data
+from src.extraction.eurostat import fetch_eurostat_data, parse_month, save_raw_data
 
 @pytest.mark.parametrize("value, expected", [("2024-01", date(2024, 1, 1)), ("2024-12", date(2024, 12, 1))])
 def test_parse_month_valid(value: str, expected: date) -> None:
@@ -32,3 +33,46 @@ def test_save_raw_data_creates_parent_directories(tmp_path: Path) -> None:
     save_raw_data({"value": [10, 20]}, output_path)
     assert output_path.parent.is_dir()
     assert output_path.is_file()
+
+@pytest.fixture
+def dataset() -> dict:
+    return {
+        "class": "dataset",
+        "version": "2.0",
+        "id": ["geo", "time"],
+        "size": [2, 1],
+        "dimension": {
+            "geo": {"category": {"index": {"DE": 0, "PL": 1}}},
+            "time": {"category": {"index": {"2024-01": 0}}}},
+        "value": {"0": 10, "1": 20}}
+
+@pytest.fixture
+def mock_get(monkeypatch: pytest.MonkeyPatch, dataset: dict) -> Mock:
+    response = Mock(status_code=200)
+    response.json.return_value = dataset
+    get = Mock(return_value=response)
+    monkeypatch.setattr("src.extraction.eurostat.requests.get", get)
+    return get
+
+def test_fetch_eurostat_data_valid(mock_get: Mock, dataset: dict) -> None:
+    params = {"citizen": "UA", "time": "2024-01"}
+    assert fetch_eurostat_data(params.copy()) == dataset
+    url = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/migr_asytpsm"
+    mock_get.assert_called_once_with(url, params=params, timeout=30)
+
+def test_fetch_eurostat_data_invalid_class(mock_get: Mock, dataset: dict) -> None:
+    dataset["class"] = "collection"
+    with pytest.raises(ValueError, match="Expected a JSON-stat dataset"):
+        fetch_eurostat_data({"citizen": "UA", "time": "2024-01"})
+
+@pytest.mark.parametrize("field", ["id", "size", "dimension", "value"])
+def test_fetch_eurostat_data_missing_field(mock_get: Mock, dataset: dict, field: str) -> None:
+    del dataset[field]
+    with pytest.raises(ValueError, match=f"Missing JSON-stat fields: .*'{field}'"):
+        fetch_eurostat_data({"citizen": "UA", "time": "2024-01"})
+
+@pytest.mark.parametrize("value", [{}, [], "invalid"])
+def test_fetch_eurostat_data_invalid_observations(mock_get: Mock, dataset: dict, value: object) -> None:
+    dataset["value"] = value
+    with pytest.raises(ValueError, match="invalid or empty observations"):
+        fetch_eurostat_data({"citizen": "UA", "time": "2024-01"})
