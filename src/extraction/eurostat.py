@@ -16,8 +16,9 @@ logger = logging.getLogger(__name__)
 
 def fetch_eurostat_data(params: dict) -> dict:
     """Fetch a JSON-stat dataset, retrying temporary request failures."""
+    month = params.get("time", "all")
     for attempt in range(1, MAX_ATTEMPTS + 1):
-        logger.info("Eurostat request attempt %d/%d", attempt, MAX_ATTEMPTS)
+        logger.info("[%s] Eurostat request attempt %d/%d", month, attempt, MAX_ATTEMPTS)
         try:
             response = requests.get(EUROSTAT_URL, params=params, timeout=30)
             response.raise_for_status()
@@ -28,7 +29,7 @@ def fetch_eurostat_data(params: dict) -> dict:
             if attempt == MAX_ATTEMPTS:
                 raise
             delay = 2 ** (attempt - 1)
-            logger.warning("%s. Retrying in %d second(s)", exc, delay)
+            logger.warning("[%s] %s. Retrying in %d second(s)", month, exc, delay)
             time.sleep(delay)
 
     data = response.json()
@@ -44,7 +45,7 @@ def fetch_eurostat_data(params: dict) -> dict:
     if not isinstance(values, (dict, list)) or not values:
         raise ValueError("Eurostat returned invalid or empty observations")
 
-    logger.info("HTTP %d, received %d observations", response.status_code, len(values))
+    logger.info("[%s] HTTP %d, received %d observations", month, response.status_code, len(values))
     return data
 
 
@@ -53,7 +54,7 @@ def save_raw_data(data: dict, output_path: Path) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as file:
         json.dump(data, file, ensure_ascii=False, indent=2)
-    logger.info("Saved raw data to %s", output_path)
+    logger.info("[%s] Saved raw data to %s", output_path.stem, output_path)
 
 
 def parse_month(value: str) -> date:
@@ -73,7 +74,7 @@ def main() -> None:
     if args.start_month > args.end_month:
         parser.error("--start-month must be on or before --end-month")
 
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s")
     current = args.start_month
     while True:
         month = current.isoformat()[:7]
