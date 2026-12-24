@@ -32,3 +32,17 @@ The following stakeholders and their needs are identified based on the simulated
 | Data engineers | Maintain the platform and data pipelines | Reliable data ingestion, validation, and error monitoring | Potential API failures, missing data, and changes in source structure |
 | Humanitarian organization | Oversee operations and resource distribution | Efficient use of financial and human resources | Administrative workload reducing operational capacity |
 | Ukrainian refugees | Receive humanitarian assistance | Timely assistance appropriate to their needs | Potential delays or gaps in assistance |
+
+## 4. Business Requirements
+
+Business requirements are prioritized according to their importance to the initial release of the platform. High-priority requirements are essential to delivering core business value, while medium-priority requirements may be delivered in subsequent iterations.
+
+| ID | Business Requirement | Priority |
+|---|---|---|
+| BR-01 | Employees must have access to monthly statistics on Ukrainian temporary protection beneficiaries across European countries. | High |
+| BR-02 | Employees must be able to track monthly changes in beneficiary counts, both in absolute numbers and percentages. | High |
+| BR-03 | Employees must be able to compare beneficiary counts across European countries. | High |
+| BR-04 | Employees must be able to analyze beneficiary populations by age group and sex. | Medium |
+| BR-05 | Data must be updated monthly following the publication of new statistics by Eurostat. | High |
+| BR-06 | Missing or inconsistent data must be flagged for review. | High |
+| BR-07 | Employees must be able to access and interpret data through a dashboard containing charts, summary figures, and tables. | Medium |
