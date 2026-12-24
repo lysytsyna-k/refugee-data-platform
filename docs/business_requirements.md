@@ -19,3 +19,16 @@ As a result, organizations may spend resources on administrative work that could
 - **Increase data accessibility** by making relevant information readily available to employees across the organization.
 - **Support informed decision-making** by helping employees identify countries where changes in refugee populations may indicate a growing need for assistance.
 - **Enable faster humanitarian response** by providing field teams with timely information to plan and coordinate assistance.
+
+## 3. Stakeholder Analysis
+
+The following stakeholders and their needs are identified based on the simulated business scenario.
+
+| Stakeholder | Role | Business Needs | Current Challenges |
+|---|---|---|---|
+| Data analysts | Analyze population trends and prepare reports | Consistent monthly and historical data | Time-consuming data collection and preparation |
+| Program managers | Allocate funding, supplies, and personnel | Monthly population figures and trends across countries | Difficulty identifying changes in demand for assistance |
+| Humanitarian field teams | Coordinate and deliver assistance | Population figures by country, age group, and sex | Limited visibility into the demographic composition of displaced populations |
+| Data engineers | Maintain the platform and data pipelines | Reliable data ingestion, validation, and error monitoring | Potential API failures, missing data, and changes in source structure |
+| Humanitarian organization | Oversee operations and resource distribution | Efficient use of financial and human resources | Administrative workload reducing operational capacity |
+| Ukrainian refugees | Receive humanitarian assistance | Timely assistance appropriate to their needs | Potential delays or gaps in assistance |
