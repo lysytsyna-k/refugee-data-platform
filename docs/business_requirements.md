@@ -77,3 +77,16 @@ Business requirements are prioritized according to their importance to the initi
 - **Predictive analytics** — Forecasting future beneficiary counts using historical data.
 - **Funding estimation** — Estimating humanitarian funding needs using population statistics and additional financial data.
 - **Expanded geographical coverage** — Including non-EU countries where comparable data is available.
+
+## 6. Success Criteria
+
+The following criteria define how the platform's effectiveness will be evaluated against its business objectives. Numerical targets are proposed for this simulated business scenario and will be evaluated during testing.
+
+| ID | Business Objective | Success Criterion |
+|---|---|---|
+| SC-01 | Operational efficiency | Routine monthly data preparation requires no more than 30 minutes of manual work, excluding exceptional failures. |
+| SC-02 | Data reliability | All records undergo predefined validation checks, and all detected inconsistencies are flagged for review. |
+| SC-03 | Data accuracy | Published beneficiary counts match the corresponding Eurostat source records for the same reporting period and source version. |
+| SC-04 | Data accessibility | Employees can access the dashboard without programming or SQL knowledge, with a loading time of five seconds or less under normal operating conditions. |
+| SC-05 | Informed decision-making | Employees can identify a selected country's latest beneficiary count and absolute and percentage monthly changes within 30 seconds. |
+| SC-06 | Timely information delivery | Updated and validated statistics are available to field teams within 24 hours of Eurostat's publication under normal operating conditions. |
