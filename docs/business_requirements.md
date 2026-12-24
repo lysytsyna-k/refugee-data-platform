@@ -46,3 +46,34 @@ Business requirements are prioritized according to their importance to the initi
 | BR-05 | Data must be updated monthly following the publication of new statistics by Eurostat. | High |
 | BR-06 | Missing or inconsistent data must be flagged for review. | High |
 | BR-07 | Employees must be able to access and interpret data through a dashboard containing charts, summary figures, and tables. | Medium |
+
+## 5. Project Scope
+
+### 5.1 In Scope
+
+| Category | Scope |
+|---|---|
+| Geographical coverage | European Union member states |
+| Population coverage | Ukrainian citizens receiving temporary protection |
+| Data source | Eurostat |
+| Historical coverage | Initial collection of the two most recent consecutive reporting months, with historical data retained as the platform operates |
+| Update frequency | Monthly, following Eurostat's publication schedule |
+| Analysis | Country-level comparisons, absolute and percentage monthly changes, and historical trends as data accumulates |
+| Data quality | Identification and flagging of missing or inconsistent records |
+| Reporting | Interactive dashboard with charts, summary figures, and tables |
+
+### 5.2 Out of Scope
+
+- Tracking individual refugees or their movements.
+- Providing real-time border crossing statistics.
+- Analyzing refugee populations at the city or regional level.
+- Determining the underlying causes of migration patterns.
+- Automatically determining humanitarian funding allocations.
+- Predicting future refugee arrivals.
+
+### 5.3 Future Enhancements
+
+- **Demographic analysis** — Examining beneficiary populations by age group and sex.
+- **Predictive analytics** — Forecasting future beneficiary counts using historical data.
+- **Funding estimation** — Estimating humanitarian funding needs using population statistics and additional financial data.
+- **Expanded geographical coverage** — Including non-EU countries where comparable data is available.
