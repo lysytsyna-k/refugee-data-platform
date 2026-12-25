@@ -44,7 +44,7 @@ Business requirements are prioritized according to their importance to the initi
 | BR-03 | Employees must be able to compare beneficiary counts across EU member states and view each country's percentage share of the total EU beneficiary population. | High |
 | BR-04 | Employees must be able to analyze beneficiary populations by age group and sex. | Medium |
 | BR-05 | Data must be updated monthly following the publication of new statistics by Eurostat. | High |
-| BR-06 | Missing or inconsistent data must be flagged for review. | High |
+| BR-06 | Missing, invalid, duplicate, or inconsistent records must be identified and flagged for review to prevent inaccurate reporting. | High |
 | BR-07 | Employees must be able to access and interpret data through a dashboard containing charts, summary figures, and tables. | High |
 | BR-08 | Monthly data collection and consolidation must be automated without requiring routine manual intervention. | High |
 
@@ -88,7 +88,7 @@ The following criteria define how the platform's effectiveness will be evaluated
 | SC-01 | Operational efficiency | Routine monthly data preparation requires no more than 30 minutes of manual work, excluding exceptional failures. |
 | SC-02 | Data reliability | All records undergo predefined validation checks, and all detected inconsistencies are flagged for review. |
 | SC-03 | Data accuracy | Published beneficiary counts match the corresponding Eurostat source records for the same reporting period and source version. |
-| SC-04 | Data accessibility | Employees can access the dashboard without programming or SQL knowledge, with a loading time of five seconds or less under normal operating conditions. |
+| SC-04 | Data accessibility | Employees must be able to access the dashboard without programming or SQL knowledge. The main dashboard page must load within five seconds under normal operating conditions, as defined in the non-functional requirements. |
 | SC-05 | Informed decision-making | Employees can identify a selected country's latest beneficiary count and absolute and percentage monthly changes within 30 seconds. |
 | SC-06 | Timely information delivery | Validated statistics must be available within 24 hours of Eurostat's publication. If data quality issues prevent publication, affected records must be flagged within the same period, and users must be informed of any delays. |
 
