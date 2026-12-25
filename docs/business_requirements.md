@@ -14,7 +14,7 @@ As a result, organizations may spend resources on administrative work that could
 
 ## 2. Business Objectives
 
-- **Improve operational efficiency** by reducing the time employees spend collecting and consolidating data, allowing them to focus on analysis.
+- **Improve operational efficiency** by automating data collection and consolidation, allowing employees to focus on analysis.
 - **Improve data reliability** by reducing human errors associated with manual data collection and integration.
 - **Increase data accessibility** by making relevant information readily available to employees across the organization.
 - **Support informed decision-making** by helping employees identify countries where changes in refugee populations may indicate a growing need for assistance.
@@ -41,11 +41,12 @@ Business requirements are prioritized according to their importance to the initi
 |---|---|---|
 | BR-01 | Employees must have access to monthly statistics on Ukrainian temporary protection beneficiaries across European countries. | High |
 | BR-02 | Employees must be able to track monthly changes in beneficiary counts, both in absolute numbers and percentages. | High |
-| BR-03 | Employees must be able to compare beneficiary counts across European countries. | High |
+| BR-03 | Employees must be able to compare beneficiary counts across EU member states and view each country's percentage share of the total EU beneficiary population. | High |
 | BR-04 | Employees must be able to analyze beneficiary populations by age group and sex. | Medium |
 | BR-05 | Data must be updated monthly following the publication of new statistics by Eurostat. | High |
 | BR-06 | Missing or inconsistent data must be flagged for review. | High |
 | BR-07 | Employees must be able to access and interpret data through a dashboard containing charts, summary figures, and tables. | High |
+| BR-08 | Monthly data collection and consolidation must be automated without requiring routine manual intervention. | High |
 
 ## 5. Project Scope
 
@@ -58,7 +59,7 @@ Business requirements are prioritized according to their importance to the initi
 | Data source | Eurostat |
 | Historical coverage | Initial collection of the two most recent consecutive reporting months, with historical data retained as the platform operates |
 | Update frequency | Monthly, following Eurostat's publication schedule |
-| Analysis | Country-level comparisons, absolute and percentage monthly changes, and historical trends as data accumulates |
+| Analysis | Country-level comparisons, percentage distribution across EU member states, absolute and percentage monthly changes, and historical trends as data accumulates |
 | Data quality | Identification and flagging of missing or inconsistent records |
 | Reporting | Interactive dashboard with charts, summary figures, and tables |
 
