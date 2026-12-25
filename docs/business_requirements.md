@@ -90,3 +90,21 @@ The following criteria define how the platform's effectiveness will be evaluated
 | SC-04 | Data accessibility | Employees can access the dashboard without programming or SQL knowledge, with a loading time of five seconds or less under normal operating conditions. |
 | SC-05 | Informed decision-making | Employees can identify a selected country's latest beneficiary count and absolute and percentage monthly changes within 30 seconds. |
 | SC-06 | Timely information delivery | Updated and validated statistics are available to field teams within 24 hours of Eurostat's publication under normal operating conditions. |
+
+## 7. Assumptions and Constraints
+
+### 7.1 Assumptions
+
+- Eurostat will continue publishing reliable monthly temporary protection statistics.
+- The Eurostat API will remain accessible and maintain a compatible JSON response structure.
+- Employees have internet access and basic familiarity with interpreting charts and tables.
+- Required cloud services and infrastructure will remain available.
+- Monthly population statistics are sufficient to support the organization's resource planning needs.
+
+### 7.2 Constraints
+
+- **Data freshness:** Reporting frequency depends on Eurostat's monthly publication schedule.
+- **Geographical granularity:** The selected dataset provides country-level statistics, limiting more detailed geographical analysis.
+- **Data accuracy:** The platform depends on the accuracy and completeness of the original Eurostat statistics.
+- **Population coverage:** The selected population includes Ukrainian citizens receiving temporary protection and does not represent all displaced Ukrainians.
+- **Resource limitations:** Development and infrastructure choices are constrained by the project's available budget and development time.
