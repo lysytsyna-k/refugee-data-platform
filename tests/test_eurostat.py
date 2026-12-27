@@ -2,7 +2,7 @@ import json
 from datetime import date
 from pathlib import Path
 from unittest.mock import Mock
-
+import requests
 import pytest
 
 from src.extraction.eurostat import fetch_eurostat_data, parse_month, save_raw_data
@@ -76,3 +76,41 @@ def test_fetch_eurostat_data_invalid_observations(mock_get: Mock, dataset: dict,
     dataset["value"] = value
     with pytest.raises(ValueError, match="invalid or empty observations"):
         fetch_eurostat_data({"citizen": "UA", "time": "2024-01"})
+
+def test_fetch_eurostat_data_malformed_json(mock_get: Mock) -> None:
+    response = mock_get.return_value
+    response.json.side_effect = requests.exceptions.JSONDecodeError("Invalid JSON", "", 0)
+    with pytest.raises(requests.exceptions.JSONDecodeError):
+        fetch_eurostat_data({"citizen": "UA", "time": "2026-10"})
+    assert mock_get.call_count == 1
+
+def test_fetch_eurostat_data_retry_success(mock_get: Mock, dataset: dict) -> None:
+    failed_response = Mock(status_code=500)
+    failed_response.raise_for_status.side_effect =requests.exceptions.HTTPError()
+    successful_response = mock_get.return_value
+    mock_get.side_effect = [failed_response, successful_response]
+    result = fetch_eurostat_data({"citizen": "UA", "time": "2024-01"})
+    assert result == dataset
+    assert mock_get.call_count == 2
+
+def test_fetch_eurostat_data_non_retryable_error(mock_get: Mock) -> None:
+    response = mock_get.return_value
+    response.status_code = 400
+    response.raise_for_status.side_effect = requests.exceptions.HTTPError()
+    with pytest.raises(requests.exceptions.HTTPError):
+        fetch_eurostat_data({"citizen": "UA", "time": "2024-01"})
+    assert mock_get.call_count == 1
+
+@pytest.mark.parametrize("error", [requests.exceptions.ConnectionError, requests.exceptions.Timeout])
+def test_fetch_eurostat_data_network_recovery(mock_get: Mock, dataset: dict, error: type) -> None:
+    successful_response = mock_get.return_value
+    mock_get.side_effect = [error(), successful_response]
+    result = fetch_eurostat_data({"citizen": "UA", "time": "2024-01"})
+    assert result == dataset
+    assert mock_get.call_count == 2
+
+def test_fetch_eurostat_data_exhausted_retries(mock_get: Mock) -> None:
+    mock_get.side_effect = requests.exceptions.ConnectionError()
+    with pytest.raises(requests.exceptions.ConnectionError):
+        fetch_eurostat_data({"citizen": "UA", "time": "2024-01"})
+    assert mock_get.call_count == 3
