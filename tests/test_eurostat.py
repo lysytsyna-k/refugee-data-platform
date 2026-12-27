@@ -109,8 +109,9 @@ def test_fetch_eurostat_data_network_recovery(mock_get: Mock, dataset: dict, err
     assert result == dataset
     assert mock_get.call_count == 2
 
-def test_fetch_eurostat_data_exhausted_retries(mock_get: Mock) -> None:
+def test_fetch_eurostat_data_exhausted_retries(mock_get: Mock, caplog: pytest.LogCaptureFixture) -> None:
     mock_get.side_effect = requests.exceptions.ConnectionError()
     with pytest.raises(requests.exceptions.ConnectionError):
         fetch_eurostat_data({"citizen": "UA", "time": "2024-01"})
-    assert mock_get.call_count == 3
+    assert mock_get.call_count == 3 
+    assert "Eurostat request failed after 3 attempts" in caplog.text

@@ -27,6 +27,7 @@ def fetch_eurostat_data(params: dict) -> dict:
             if isinstance(exc, requests.HTTPError) and response.status_code not in RETRYABLE_STATUS:
                 raise
             if attempt == MAX_ATTEMPTS:
+                logger.error("[%s] Eurostat request failed after %d attempts: %s", month, attempt, exc)
                 raise
             delay = 2 ** (attempt - 1)
             logger.warning("[%s] %s. Retrying in %d second(s)", month, exc, delay)
