@@ -57,7 +57,7 @@ Business requirements are prioritized according to their importance to the initi
 | Geographical coverage | European Union member states |
 | Population coverage | Ukrainian citizens receiving temporary protection |
 | Data source | Eurostat |
-| Historical coverage | Initial collection of the two most recent consecutive reporting months, with historical data retained as the platform operates |
+| Historical coverage | Initial collection of the latest available reporting month and the immediately preceding calendar month when available, with historical data retained as the platform operates |
 | Update frequency | Monthly, following Eurostat's publication schedule |
 | Analysis | Country-level comparisons, percentage distribution across EU member states, absolute and percentage monthly changes, and historical trends as data accumulates |
 | Data quality | Identification and flagging of missing or inconsistent records |
