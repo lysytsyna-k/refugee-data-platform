@@ -5,7 +5,7 @@ from unittest.mock import Mock
 import requests
 import pytest
 
-from src.extraction.eurostat import fetch_eurostat_data, parse_month, save_raw_data
+from src.extraction.eurostat import fetch_eurostat_data, get_latest_reporting_months, parse_month, save_raw_data
 
 @pytest.mark.parametrize("value, expected", [("2024-01", date(2024, 1, 1)), ("2024-12", date(2024, 12, 1))])
 def test_parse_month_valid(value: str, expected: date) -> None:
@@ -115,3 +115,13 @@ def test_fetch_eurostat_data_exhausted_retries(mock_get: Mock, caplog: pytest.Lo
         fetch_eurostat_data({"citizen": "UA", "time": "2024-01"})
     assert mock_get.call_count == 3 
     assert "Eurostat request failed after 3 attempts" in caplog.text
+
+@pytest.mark.parametrize("index, expected", [
+    ({"2024-03": 1, "2024-02": 0}, ["2024-02", "2024-03"]),
+    ({"2024-01": 0, "2024-03": 1}, ["2024-03"]),
+    ({"2024-03": 0}, ["2024-03"]),
+    ({"2023-12": 0, "2024-01": 1}, ["2023-12", "2024-01"])])
+def test_get_latest_reporting_months(monkeypatch: pytest.MonkeyPatch, dataset: dict, index: dict, expected: list[str]) -> None:
+    dataset["dimension"]["time"]["category"]["index"] = index
+    monkeypatch.setattr("src.extraction.eurostat.fetch_eurostat_data", Mock(return_value=dataset))
+    assert get_latest_reporting_months() == expected

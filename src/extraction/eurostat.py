@@ -1,8 +1,9 @@
 import argparse
+from html import parser
 import json
 import logging
 import time
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import requests
@@ -65,29 +66,52 @@ def parse_month(value: str) -> date:
         raise ValueError("Expected YYYY-MM")
     return month
 
+def get_latest_reporting_months() -> list[str]:
+    params = {"citizen": "UA", "lastTimePeriod": 2}
+    data = fetch_eurostat_data(params)
+    months = data["dimension"]["time"]["category"]["index"]
+    available_months = sorted(months.keys())
+    latest_month = available_months[-1]
+    latest_date = parse_month(latest_month)
+    previous_date = latest_date - timedelta(days=1)
+    previous_month = previous_date.strftime("%Y-%m")
+    if previous_month in available_months:
+        return [previous_month, latest_month]
+    logger.warning("Previous reporting month %s is unavailable", previous_month)
+    return [latest_month]
+
 
 def main() -> None:
     """Download monthly Eurostat data for Ukrainian citizens."""
     parser = argparse.ArgumentParser(description=main.__doc__)
-    parser.add_argument("--start-month", type=parse_month, required=True, metavar="YYYY-MM")
-    parser.add_argument("--end-month", type=parse_month, required=True, metavar="YYYY-MM")
+    parser.add_argument("--start-month", type=parse_month, metavar="YYYY-MM")
+    parser.add_argument("--end-month", type=parse_month, metavar="YYYY-MM")
     args = parser.parse_args()
-    if args.start_month > args.end_month:
-        parser.error("--start-month must be on or before --end-month")
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s")
-    current = args.start_month
-    while True:
-        month = current.isoformat()[:7]
+
+    if args.start_month is None and args.end_month is None:
+        logger.info("Automatic mode: detecting latest reporting months")
+        months = get_latest_reporting_months()
+    elif args.start_month is None or args.end_month is None:
+        parser.error("Both --start-month and --end-month must be provided together")
+    elif args.start_month > args.end_month:
+        parser.error("--start-month must be on or before --end-month")
+    else:
+        logger.info("Manual mode: %s to %s", args.start_month, args.end_month)
+        months = []
+        current = args.start_month
+        while current <= args.end_month:
+            months.append(current.strftime("%Y-%m"))
+            if current.month == 12:
+                current = date(current.year + 1, 1, 1)
+            else:
+                current = current.replace(month=current.month + 1)
+
+    for month in months:
         data = fetch_eurostat_data({"citizen": "UA", "time": month})
         save_raw_data(data, Path(f"data/raw/eurostat/{month}.json"))
-        if current == args.end_month:
-            break
-        if current.month == 12:
-            current = date(current.year + 1, 1, 1)
-        else:
-            current = current.replace(month=current.month + 1)
-
+    logger.info("Finished downloading Eurostat data for months: %s", ", ".join(months))
 
 if __name__ == "__main__":
     main()
