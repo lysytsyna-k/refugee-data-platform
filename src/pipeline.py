@@ -19,6 +19,10 @@ def main() -> None:
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s")
 
+    bucket_name = os.getenv("S3_BUCKET_NAME")
+    if not bucket_name:
+        logger.warning("S3_BUCKET_NAME is not configured. Saving files locally only.")
+
     if args.start_month is None and args.end_month is None:
         logger.info("Automatic mode: detecting latest reporting months")
         months = get_latest_reporting_months()
@@ -39,7 +43,12 @@ def main() -> None:
 
     for month in months:
         data = fetch_eurostat_data({"citizen": "UA", "time": month})
-        save_raw_data(data, Path(f"data/raw/eurostat/{month}.json"))
+        file_path = Path(f"data/raw/eurostat/{month}.json")
+        save_raw_data(data, file_path)
+
+        if bucket_name:
+            upload_to_s3(file_path, bucket_name, f"eurostat/{month}.json")
+
     logger.info("Finished downloading Eurostat data for months: %s", ", ".join(months))
 
 if __name__ == "__main__":
